@@ -13,7 +13,7 @@ export function TwemojiText({ text }: { text: string }) {
   return (
     <span
       ref={spanRef}
-      className="[&_img.emoji]:inline [&_img.emoji]:h-[1.2em] [&_img.emoji]:w-[1.2em] [&_img.emoji]:align-[-0.2em]"
+      className="[&_img.emoji]:inline [&_img.emoji]:h-[1.2em] [&_img.emoji]:w-[1.2em] [&_img.emoji]:align-[-0.2em] [&_img.emoji+img.emoji]:ml-0.5"
     >
       {text}
     </span>

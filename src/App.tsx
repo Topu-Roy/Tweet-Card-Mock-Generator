@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from "react"
 import { toPng } from "html-to-image"
-import { Download, ImageIcon, Upload, Video, X } from "lucide-react"
+import { ChevronDown, Download, ImageIcon, Upload, Video, X } from "lucide-react"
 import type { TweetData } from "@/types/tweet"
 import { TweetCard } from "@/components/TweetCard"
 import { Button } from "@/components/ui/button"
@@ -22,26 +22,6 @@ const defaultTweet: TweetData = {
 }
 
 type Field = keyof TweetData
-
-const textFields: {
-  key: Field
-  label: string
-  type: "text" | "number" | "textarea"
-  placeholder?: string
-}[] = [
-  { key: "name", label: "Display Name", type: "text", placeholder: "Jane Doe" },
-  { key: "handle", label: "Handle", type: "text", placeholder: "janedoe" },
-  {
-    key: "caption",
-    label: "Caption",
-    type: "textarea",
-    placeholder: "Tweet text...",
-  },
-  { key: "replies", label: "Replies", type: "number" },
-  { key: "retweets", label: "Retweets", type: "number" },
-  { key: "likes", label: "Likes", type: "number" },
-  { key: "views", label: "Views", type: "number" },
-]
 
 export default function App() {
   const [tweet, setTweet] = useState<TweetData>(defaultTweet)
@@ -108,115 +88,156 @@ export default function App() {
       <div className="w-full shrink-0 space-y-4 md:w-80">
         <h1 className="text-xl font-bold">Tweet Builder</h1>
 
-        {textFields.map((f) => (
-          <FieldInput
-            key={f.key}
-            label={f.label}
-            type={f.type}
-            value={tweet[f.key]}
-            placeholder={f.placeholder}
-            onChange={(v) => update(f.key, v)}
-          />
-        ))}
-
-        {/* Avatar upload */}
-        <div>
-          <label className="mb-1 block text-sm font-medium">Avatar</label>
-          <input
-            ref={avatarRef}
-            type="file"
-            accept="image/*"
-            onChange={handleFile("avatarUrl")}
-            className="hidden"
-          />
-          <button
-            type="button"
-            onClick={() => avatarRef.current?.click()}
-            className="flex w-full items-center gap-2 rounded-lg border border-input bg-background px-3 py-2 text-sm transition-colors hover:bg-muted"
-          >
-            <Upload className="size-4" />
-            {tweet.avatarUrl.startsWith("data:") ? "Change avatar" : "Upload avatar"}
-          </button>
-          {tweet.avatarUrl.startsWith("data:") && (
-            <div className="mt-2 flex items-center gap-2">
-              <img
-                src={tweet.avatarUrl}
-                alt="avatar preview"
-                className="size-8 rounded-full object-cover"
+        {/* Author section */}
+        <details className="group rounded-lg border border-input">
+          <summary className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+            <ChevronDown className="size-4 transition-transform group-open:rotate-0 -rotate-90" />
+            Author
+          </summary>
+          <div className="space-y-3 border-t border-input px-3 py-3">
+            <FieldInput
+              label="Display Name"
+              type="text"
+              value={tweet.name}
+              placeholder="SpeedyCabbage"
+              onChange={(v) => update("name", v)}
+            />
+            <FieldInput
+              label="Handle"
+              type="text"
+              value={tweet.handle}
+              placeholder="Speedy_Cabbage"
+              onChange={(v) => update("handle", v)}
+            />
+            <div>
+              <label className="mb-1 block text-sm font-medium">Avatar</label>
+              <input
+                ref={avatarRef}
+                type="file"
+                accept="image/*"
+                onChange={handleFile("avatarUrl")}
+                className="hidden"
               />
               <button
                 type="button"
-                onClick={() =>
-                  update("avatarUrl", defaultTweet.avatarUrl)
-                }
-                className="text-xs text-muted-foreground underline hover:text-foreground"
+                onClick={() => avatarRef.current?.click()}
+                className="flex w-full items-center gap-2 rounded-lg border border-input bg-background px-3 py-2 text-sm transition-colors hover:bg-muted"
               >
-                Reset
+                <Upload className="size-4" />
+                {tweet.avatarUrl.startsWith("data:") ? "Change avatar" : "Upload avatar"}
               </button>
+              {tweet.avatarUrl.startsWith("data:") && (
+                <div className="mt-2 flex items-center gap-2">
+                  <img
+                    src={tweet.avatarUrl}
+                    alt="avatar preview"
+                    className="size-8 rounded-full object-cover"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => update("avatarUrl", defaultTweet.avatarUrl)}
+                    className="text-xs text-muted-foreground underline hover:text-foreground"
+                  >
+                    Reset
+                  </button>
+                </div>
+              )}
             </div>
-          )}
-        </div>
-
-        {/* Media type */}
-        <div>
-          <label className="mb-1 block text-sm font-medium">Media</label>
-          <div className="flex gap-2">
-            {(["none", "image", "video"] as const).map((t) => (
-              <button
-                key={t}
-                type="button"
-                onClick={() => update("mediaType", t)}
-                className={cn(
-                  "flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm transition-colors",
-                  tweet.mediaType === t
-                    ? "border-blue-500 bg-blue-500/10 text-blue-600"
-                    : "border-border hover:bg-muted",
-                )}
-              >
-                {t === "none" ? <X className="size-4" /> : t === "image" ? <ImageIcon className="size-4" /> : <Video className="size-4" />}
-                {t.charAt(0).toUpperCase() + t.slice(1)}
-              </button>
-            ))}
           </div>
-        </div>
+        </details>
 
-        {/* Media upload */}
-        {tweet.mediaType !== "none" && (
-          <div>
-            <label className="mb-1 block text-sm font-medium">
-              {tweet.mediaType === "image" ? "Image" : "Video thumbnail"}
-            </label>
-            <input
-              ref={mediaRef}
-              type="file"
-              accept={tweet.mediaType === "image" ? "image/*" : "image/*,video/*"}
-              onChange={handleFile("mediaUrl")}
-              className="hidden"
+        {/* Content section */}
+        <details open className="group rounded-lg border border-input">
+          <summary className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+            <ChevronDown className="size-4 transition-transform group-open:rotate-0 -rotate-90" />
+            Content
+          </summary>
+          <div className="space-y-3 border-t border-input px-3 py-3">
+            <FieldInput
+              label="Caption"
+              type="textarea"
+              value={tweet.caption}
+              placeholder="Tweet text..."
+              onChange={(v) => update("caption", v)}
             />
-            <button
-              type="button"
-              onClick={() => mediaRef.current?.click()}
-              className="flex w-full items-center gap-2 rounded-lg border border-input bg-background px-3 py-2 text-sm transition-colors hover:bg-muted"
-            >
-              <Upload className="size-4" />
-              {tweet.mediaUrl.startsWith("data:") ? "Change file" : "Upload file"}
-            </button>
-            {tweet.mediaUrl.startsWith("data:") && (
-              <div className="mt-2 flex items-center gap-2">
-                <span className="text-xs text-muted-foreground">File uploaded</span>
+            <div>
+              <label className="mb-1 block text-sm font-medium">Media</label>
+              <div className="flex gap-2">
+                {(["none", "image", "video"] as const).map((t) => (
+                  <button
+                    key={t}
+                    type="button"
+                    onClick={() => update("mediaType", t)}
+                    className={cn(
+                      "flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm transition-colors",
+                      tweet.mediaType === t
+                        ? "border-blue-500 bg-blue-500/10 text-blue-600"
+                        : "border-border hover:bg-muted",
+                    )}
+                  >
+                    {t === "none" ? <X className="size-4" /> : t === "image" ? <ImageIcon className="size-4" /> : <Video className="size-4" />}
+                    {t.charAt(0).toUpperCase() + t.slice(1)}
+                  </button>
+                ))}
+              </div>
+            </div>
+            {tweet.mediaType !== "none" && (
+              <div>
+                <label className="mb-1 block text-sm font-medium">
+                  {tweet.mediaType === "image" ? "Image" : "Video thumbnail"}
+                </label>
+                <input
+                  ref={mediaRef}
+                  type="file"
+                  accept={tweet.mediaType === "image" ? "image/*" : "image/*,video/*"}
+                  onChange={handleFile("mediaUrl")}
+                  className="hidden"
+                />
                 <button
                   type="button"
-                  onClick={() => update("mediaUrl", "")}
-                  className="text-xs text-muted-foreground underline hover:text-foreground"
+                  onClick={() => mediaRef.current?.click()}
+                  className="flex w-full items-center gap-2 rounded-lg border border-input bg-background px-3 py-2 text-sm transition-colors hover:bg-muted"
                 >
-                  Remove
+                  <Upload className="size-4" />
+                  {tweet.mediaUrl.startsWith("data:") ? "Change file" : "Upload file"}
                 </button>
+                {tweet.mediaUrl.startsWith("data:") && (
+                  <div className="mt-2 flex items-center gap-2">
+                    <span className="text-xs text-muted-foreground">File uploaded</span>
+                    <button
+                      type="button"
+                      onClick={() => update("mediaUrl", "")}
+                      className="text-xs text-muted-foreground underline hover:text-foreground"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>
-        )}
+        </details>
 
-        {/* Show date toggle */}
+        {/* Engagement section */}
+        <details className="group rounded-lg border border-input">
+          <summary className="flex cursor-pointer items-center gap-2 px-3 py-2 text-sm font-medium text-muted-foreground hover:text-foreground [&::-webkit-details-marker]:hidden">
+            <ChevronDown className="size-4 transition-transform group-open:rotate-0 -rotate-90" />
+            Engagement
+          </summary>
+          <div className="space-y-3 border-t border-input px-3 py-3">
+            {(["replies", "retweets", "likes", "views"] as const).map((key) => (
+              <FieldInput
+                key={key}
+                label={key.charAt(0).toUpperCase() + key.slice(1)}
+                type="number"
+                value={tweet[key]}
+                onChange={(v) => update(key, v)}
+              />
+            ))}
+          </div>
+        </details>
+
+        {/* Display options */}
         <div className="flex items-center justify-between rounded-lg border border-input px-3 py-2">
           <label className="text-sm font-medium" htmlFor="showDate">Show date</label>
           <button
