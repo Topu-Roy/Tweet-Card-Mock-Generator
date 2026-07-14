@@ -72,7 +72,14 @@ export function TweetCard({
       </div>
 
       {/* Caption */}
-      <div className="mt-2 whitespace-pre-wrap break-words text-[15px] leading-5">
+      <div
+        className={cn(
+          "mt-2 whitespace-pre-wrap break-words",
+          tweet.captionSize === "normal" && "text-[15px] leading-5",
+          tweet.captionSize === "medium" && "text-lg leading-6",
+          tweet.captionSize === "large" && "text-xl leading-7",
+        )}
+      >
         <TwemojiText text={tweet.caption} />
       </div>
 

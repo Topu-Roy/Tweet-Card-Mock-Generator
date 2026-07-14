@@ -19,6 +19,7 @@ const defaultTweet: TweetData = {
   likes: 284,
   views: 14200,
   showDate: true,
+  captionSize: "normal",
 }
 
 type Field = keyof TweetData
@@ -160,6 +161,26 @@ export default function App() {
               placeholder="Tweet text..."
               onChange={(v) => update("caption", v)}
             />
+            <div>
+              <label className="mb-1 block text-sm font-medium">Caption Size</label>
+              <div className="flex gap-2">
+                {(["normal", "medium", "large"] as const).map((s) => (
+                  <button
+                    key={s}
+                    type="button"
+                    onClick={() => update("captionSize", s)}
+                    className={cn(
+                      "flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm transition-colors",
+                      tweet.captionSize === s
+                        ? "border-blue-500 bg-blue-500/10 text-blue-600"
+                        : "border-border hover:bg-muted",
+                    )}
+                  >
+                    {s.charAt(0).toUpperCase() + s.slice(1)}
+                  </button>
+                ))}
+              </div>
+            </div>
             <div>
               <label className="mb-1 block text-sm font-medium">Media</label>
               <div className="flex gap-2">
