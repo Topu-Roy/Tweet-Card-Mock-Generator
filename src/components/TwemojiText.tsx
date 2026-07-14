@@ -1,0 +1,21 @@
+import { useEffect, useRef } from "react"
+import twemoji from "@twemoji/api"
+
+export function TwemojiText({ text }: { text: string }) {
+  const spanRef = useRef<HTMLSpanElement>(null)
+
+  useEffect(() => {
+    const el = spanRef.current
+    if (!el) return
+    twemoji.parse(el)
+  }, [text])
+
+  return (
+    <span
+      ref={spanRef}
+      className="[&_img.emoji]:inline [&_img.emoji]:h-[1.2em] [&_img.emoji]:w-[1.2em] [&_img.emoji]:align-[-0.2em]"
+    >
+      {text}
+    </span>
+  )
+}

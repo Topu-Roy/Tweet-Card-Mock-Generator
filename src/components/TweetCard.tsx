@@ -1,4 +1,5 @@
 import type { TweetData } from "@/types/tweet"
+import { TwemojiText } from "@/components/TwemojiText"
 import {
   Heart,
   MessageCircle,
@@ -72,7 +73,7 @@ export function TweetCard({
 
       {/* Caption */}
       <div className="mt-2 whitespace-pre-wrap break-words text-[15px] leading-5">
-        {tweet.caption}
+        <TwemojiText text={tweet.caption} />
       </div>
 
       {/* Media */}
