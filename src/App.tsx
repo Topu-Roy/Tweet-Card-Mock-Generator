@@ -1,21 +1,298 @@
+import { useState, useRef, useCallback } from "react"
+import { toPng } from "html-to-image"
+import { Download, ImageIcon, Upload, Video, X } from "lucide-react"
+import type { TweetData } from "@/types/tweet"
+import { TweetCard } from "@/components/TweetCard"
 import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
 
-export function App() {
+const defaultTweet: TweetData = {
+  name: "SpeedyCabbage",
+  handle: "Speedy_Cabbage",
+  avatarUrl: "/Luffy.png",
+  caption:
+    "Just built a Twitter mock template generator with React + Tailwind!\n\nTry it out 🚀",
+  mediaType: "image",
+  mediaUrl: "/luffy_wide.png",
+  replies: 42,
+  retweets: 17,
+  likes: 284,
+  views: 14200,
+  showDate: true,
+}
+
+type Field = keyof TweetData
+
+const textFields: {
+  key: Field
+  label: string
+  type: "text" | "number" | "textarea"
+  placeholder?: string
+}[] = [
+  { key: "name", label: "Display Name", type: "text", placeholder: "Jane Doe" },
+  { key: "handle", label: "Handle", type: "text", placeholder: "janedoe" },
+  {
+    key: "caption",
+    label: "Caption",
+    type: "textarea",
+    placeholder: "Tweet text...",
+  },
+  { key: "replies", label: "Replies", type: "number" },
+  { key: "retweets", label: "Retweets", type: "number" },
+  { key: "likes", label: "Likes", type: "number" },
+  { key: "views", label: "Views", type: "number" },
+]
+
+export default function App() {
+  const [tweet, setTweet] = useState<TweetData>(defaultTweet)
+  const cardRef = useRef<HTMLDivElement>(null)
+  const avatarRef = useRef<HTMLInputElement>(null)
+  const mediaRef = useRef<HTMLInputElement>(null)
+  const [exporting, setExporting] = useState(false)
+
+  function update(field: Field, value: string | number | boolean) {
+    setTweet((prev) => ({ ...prev, [field]: value }))
+  }
+
+  const handleFile = useCallback(
+    (field: "avatarUrl" | "mediaUrl") => (e: React.ChangeEvent<HTMLInputElement>) => {
+      const file = e.target.files?.[0]
+      if (!file) return
+      const reader = new FileReader()
+      reader.onload = () => {
+        update(field, reader.result as string)
+      }
+      reader.readAsDataURL(file)
+    },
+    [],
+  )
+
+  function randomize() {
+    const rand = (min: number, max: number) =>
+      Math.random() * (max - min) + min
+    const views = Math.floor(rand(1000, 500000))
+    const likeRate = rand(0.02, 0.06)
+    const likes = Math.floor(views * likeRate)
+    const retweets = Math.floor(likes * rand(0.08, 0.18))
+    const replies = Math.floor(likes * rand(0.03, 0.08))
+    setTweet((prev) => ({
+      ...prev,
+      views,
+      likes,
+      retweets,
+      replies,
+    }))
+  }
+
+  async function downloadPNG() {
+    if (!cardRef.current) return
+    setExporting(true)
+    try {
+      const dataUrl = await toPng(cardRef.current, {
+        backgroundColor: "#fff",
+        pixelRatio: 2,
+        cacheBust: true,
+      })
+      const link = document.createElement("a")
+      link.download = "tweet-card.png"
+      link.href = dataUrl
+      link.click()
+    } finally {
+      setExporting(false)
+    }
+  }
+
   return (
-    <div className="flex min-h-svh p-6">
-      <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
+    <div className="mx-auto flex min-h-svh max-w-6xl flex-col gap-8 p-4 md:flex-row md:p-8">
+      {/* Form panel */}
+      <div className="w-full shrink-0 space-y-4 md:w-80">
+        <h1 className="text-xl font-bold">Tweet Builder</h1>
+
+        {textFields.map((f) => (
+          <FieldInput
+            key={f.key}
+            label={f.label}
+            type={f.type}
+            value={tweet[f.key]}
+            placeholder={f.placeholder}
+            onChange={(v) => update(f.key, v)}
+          />
+        ))}
+
+        {/* Avatar upload */}
         <div>
-          <h1 className="font-medium">Project ready!</h1>
-          <p>You may now add components and start building.</p>
-          <p>We&apos;ve already added the button component for you.</p>
-          <Button className="mt-2">Button</Button>
+          <label className="mb-1 block text-sm font-medium">Avatar</label>
+          <input
+            ref={avatarRef}
+            type="file"
+            accept="image/*"
+            onChange={handleFile("avatarUrl")}
+            className="hidden"
+          />
+          <button
+            type="button"
+            onClick={() => avatarRef.current?.click()}
+            className="flex w-full items-center gap-2 rounded-lg border border-input bg-background px-3 py-2 text-sm transition-colors hover:bg-muted"
+          >
+            <Upload className="size-4" />
+            {tweet.avatarUrl.startsWith("data:") ? "Change avatar" : "Upload avatar"}
+          </button>
+          {tweet.avatarUrl.startsWith("data:") && (
+            <div className="mt-2 flex items-center gap-2">
+              <img
+                src={tweet.avatarUrl}
+                alt="avatar preview"
+                className="size-8 rounded-full object-cover"
+              />
+              <button
+                type="button"
+                onClick={() =>
+                  update("avatarUrl", defaultTweet.avatarUrl)
+                }
+                className="text-xs text-muted-foreground underline hover:text-foreground"
+              >
+                Reset
+              </button>
+            </div>
+          )}
         </div>
-        <div className="font-mono text-xs text-muted-foreground">
-          (Press <kbd>d</kbd> to toggle dark mode)
+
+        {/* Media type */}
+        <div>
+          <label className="mb-1 block text-sm font-medium">Media</label>
+          <div className="flex gap-2">
+            {(["none", "image", "video"] as const).map((t) => (
+              <button
+                key={t}
+                type="button"
+                onClick={() => update("mediaType", t)}
+                className={cn(
+                  "flex flex-1 items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm transition-colors",
+                  tweet.mediaType === t
+                    ? "border-blue-500 bg-blue-500/10 text-blue-600"
+                    : "border-border hover:bg-muted",
+                )}
+              >
+                {t === "none" ? <X className="size-4" /> : t === "image" ? <ImageIcon className="size-4" /> : <Video className="size-4" />}
+                {t.charAt(0).toUpperCase() + t.slice(1)}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Media upload */}
+        {tweet.mediaType !== "none" && (
+          <div>
+            <label className="mb-1 block text-sm font-medium">
+              {tweet.mediaType === "image" ? "Image" : "Video thumbnail"}
+            </label>
+            <input
+              ref={mediaRef}
+              type="file"
+              accept={tweet.mediaType === "image" ? "image/*" : "image/*,video/*"}
+              onChange={handleFile("mediaUrl")}
+              className="hidden"
+            />
+            <button
+              type="button"
+              onClick={() => mediaRef.current?.click()}
+              className="flex w-full items-center gap-2 rounded-lg border border-input bg-background px-3 py-2 text-sm transition-colors hover:bg-muted"
+            >
+              <Upload className="size-4" />
+              {tweet.mediaUrl.startsWith("data:") ? "Change file" : "Upload file"}
+            </button>
+            {tweet.mediaUrl.startsWith("data:") && (
+              <div className="mt-2 flex items-center gap-2">
+                <span className="text-xs text-muted-foreground">File uploaded</span>
+                <button
+                  type="button"
+                  onClick={() => update("mediaUrl", "")}
+                  className="text-xs text-muted-foreground underline hover:text-foreground"
+                >
+                  Remove
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
+        {/* Show date toggle */}
+        <div className="flex items-center justify-between rounded-lg border border-input px-3 py-2">
+          <label className="text-sm font-medium" htmlFor="showDate">Show date</label>
+          <button
+            id="showDate"
+            type="button"
+            role="switch"
+            aria-checked={tweet.showDate}
+            onClick={() => update("showDate", !tweet.showDate)}
+            className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+              tweet.showDate ? "bg-blue-500" : "bg-input"
+            }`}
+          >
+            <span
+              className={`pointer-events-none inline-block size-4 translate-y-0 rounded-full bg-white shadow-sm ring-0 transition-transform ${
+                tweet.showDate ? "translate-x-4" : "translate-x-0"
+              }`}
+            />
+          </button>
+        </div>
+
+        <div className="flex gap-2">
+          <Button onClick={randomize} variant="outline" className="flex-1">
+            Randomize
+          </Button>
+          <Button onClick={downloadPNG} disabled={exporting} className="flex-1">
+            <Download className="size-4" />
+            {exporting ? "Exporting..." : "Download PNG"}
+          </Button>
+        </div>
+      </div>
+
+      {/* Preview panel */}
+      <div className="flex flex-1 items-start justify-center pt-4 md:pt-0">
+        <div ref={cardRef} className="w-full max-w-lg">
+          <TweetCard tweet={tweet} />
         </div>
       </div>
     </div>
   )
 }
 
-export default App
+function FieldInput({
+  label,
+  type,
+  value,
+  placeholder,
+  onChange,
+}: {
+  label: string
+  type: "text" | "number" | "textarea"
+  value: string | number | boolean
+  placeholder?: string
+  onChange: (value: string | number | boolean) => void
+}) {
+  return (
+    <div>
+      <label className="mb-1 block text-sm font-medium">{label}</label>
+      {type === "textarea" ? (
+        <textarea
+          value={value as string}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          rows={4}
+          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30"
+        />
+      ) : (
+        <input
+          type={type}
+          value={value as string | number}
+          onChange={(e) =>
+            onChange(type === "number" ? Number(e.target.value) : e.target.value)
+          }
+          placeholder={placeholder}
+          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30"
+        />
+      )}
+    </div>
+  )
+}
