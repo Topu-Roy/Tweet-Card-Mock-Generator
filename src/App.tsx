@@ -18,8 +18,9 @@ const defaultTweet: TweetData = {
   retweets: 17,
   likes: 284,
   views: 14200,
-  showDate: true,
+  showDate: false,
   captionSize: "normal",
+  liked: true,
 }
 
 type Field = keyof TweetData
