@@ -1,5 +1,6 @@
 import type { TweetData } from "@/types/tweet"
 import { TwemojiText } from "@/components/TwemojiText"
+import { parseCaption } from "@/lib/parseCaption"
 import {
   Heart,
   MessageCircle,
@@ -74,13 +75,13 @@ export function TweetCard({
       {/* Caption */}
       <div
         className={cn(
-          "mt-2 whitespace-pre-wrap break-words",
+          "mt-2 whitespace-pre-wrap wrap-break-word",
           tweet.captionSize === "normal" && "text-[15px] leading-5",
           tweet.captionSize === "medium" && "text-lg leading-6",
           tweet.captionSize === "large" && "text-xl leading-7",
         )}
       >
-        <TwemojiText text={tweet.caption} />
+        <TwemojiText html={parseCaption(tweet.caption)} />
       </div>
 
       {/* Media */}

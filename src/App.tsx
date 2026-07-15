@@ -85,7 +85,7 @@ export default function App() {
   return (
     <div className="mx-auto flex min-h-svh max-w-6xl flex-col gap-8 p-4 md:flex-row md:p-8">
       {/* Form panel */}
-      <div className="w-full shrink-0 space-y-4 md:w-80">
+      <div className="w-full shrink-0 space-y-4 max-w-xl">
         <h1 className="text-xl font-bold">Tweet Builder</h1>
 
         {/* Author section */}
@@ -153,11 +153,8 @@ export default function App() {
             Content
           </summary>
           <div className="space-y-3 border-t border-input px-3 py-3">
-            <FieldInput
-              label="Caption"
-              type="textarea"
+            <CaptionEditor
               value={tweet.caption}
-              placeholder="Tweet text..."
               onChange={(v) => update("caption", v)}
             />
             <div>
@@ -295,6 +292,72 @@ export default function App() {
           <TweetCard tweet={tweet} />
         </div>
       </div>
+    </div>
+  )
+}
+
+function CaptionEditor({
+  value,
+  onChange,
+  placeholder = "Tweet text...",
+}: {
+  value: string
+  onChange: (v: string) => void
+  placeholder?: string
+}) {
+  const textRef = useRef<HTMLTextAreaElement>(null)
+
+  function wrap(prefix: string, suffix: string) {
+    const el = textRef.current
+    if (!el) return
+    const start = el.selectionStart
+    const end = el.selectionEnd
+    const selected = value.slice(start, end)
+    const before = value.slice(0, start)
+    const after = value.slice(end)
+    if (selected.length > 0) {
+      onChange(`${before}${prefix}${selected}${suffix}${after}`)
+    } else {
+      onChange(`${before}${prefix}${suffix}${after}`)
+      requestAnimationFrame(() => {
+        el.focus()
+        el.setSelectionRange(
+          start + prefix.length,
+          start + prefix.length,
+        )
+      })
+    }
+  }
+
+  return (
+    <div>
+      <label className="mb-1 block text-sm font-medium">Caption</label>
+      <div className="flex gap-1 border-b-0 rounded-t-lg border border-input bg-muted/50 px-2 py-1.5">
+        <button
+          type="button"
+          onClick={() => wrap("**", "**")}
+          className="flex size-7 items-center justify-center rounded-md text-sm font-bold hover:bg-muted-foreground/20"
+          title="Bold"
+        >
+          B
+        </button>
+        <button
+          type="button"
+          onClick={() => wrap("==", "==")}
+          className="flex size-7 items-center justify-center rounded-md text-sm hover:bg-muted-foreground/20"
+          title="Highlight"
+        >
+          <span className="px-0.5 text-xs">H</span>
+        </button>
+      </div>
+      <textarea
+        ref={textRef}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        rows={4}
+        className="w-full rounded-b-lg rounded-t-none min-h-64 border border-input bg-background px-3 py-2 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30"
+      />
     </div>
   )
 }
