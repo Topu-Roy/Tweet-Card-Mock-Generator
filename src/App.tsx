@@ -70,7 +70,6 @@ export default function App() {
     setExporting(true)
     try {
       const dataUrl = await toPng(cardRef.current, {
-        backgroundColor: "#fff",
         pixelRatio: 2,
         cacheBust: true,
       })
@@ -292,7 +291,7 @@ export default function App() {
 
       {/* Preview panel */}
       <div className="flex flex-1 items-start justify-center pt-4 md:pt-0">
-        <div ref={cardRef} className="w-full max-w-lg">
+        <div ref={cardRef} className="w-full max-w-lg [clip-path:inset(0_round_1.125rem)]">
           <TweetCard tweet={tweet} />
         </div>
       </div>
