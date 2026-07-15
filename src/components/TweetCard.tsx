@@ -75,7 +75,7 @@ export function TweetCard({
       {/* Caption */}
       <div
         className={cn(
-          "mt-2 whitespace-pre-wrap wrap-break-word",
+          "mt-2 whitespace-pre-wrap wrap-break-word text-foreground/80",
           tweet.captionSize === "normal" && "text-[15px] leading-5",
           tweet.captionSize === "medium" && "text-lg leading-6",
           tweet.captionSize === "large" && "text-xl leading-7",

@@ -9,7 +9,7 @@ export function parseCaption(text: string): string {
   let html = escapeHtml(text)
   html = html.replace(
     /\*\*(.+?)\*\*/g,
-    "<strong>$1</strong>",
+    '<strong class="text-foreground">$1</strong>',
   )
   html = html.replace(
     /==(.+?)==/g,

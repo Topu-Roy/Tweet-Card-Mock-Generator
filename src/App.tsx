@@ -1,6 +1,6 @@
 import { useState, useRef, useCallback } from "react"
 import { toPng } from "html-to-image"
-import { ChevronDown, Download, ImageIcon, Upload, Video, X } from "lucide-react"
+import { ChevronDown, Download, ImageIcon, RotateCcw, Undo2, Redo2, Upload, Video, X } from "lucide-react"
 import type { TweetData } from "@/types/tweet"
 import { TweetCard } from "@/components/TweetCard"
 import { Button } from "@/components/ui/button"
@@ -307,6 +307,44 @@ function CaptionEditor({
   placeholder?: string
 }) {
   const textRef = useRef<HTMLTextAreaElement>(null)
+  const [historyIdx, setHistoryIdx] = useState(0)
+  const historyRef = useRef([value])
+  const noHistoryRef = useRef(false)
+
+  function pushHistory(v: string) {
+    historyRef.current = historyRef.current.slice(0, historyIdx + 1)
+    historyRef.current.push(v)
+    if (historyRef.current.length > 50) historyRef.current.shift()
+    setHistoryIdx(historyRef.current.length - 1)
+  }
+
+  function handleChange(v: string) {
+    if (!noHistoryRef.current) pushHistory(v)
+    noHistoryRef.current = false
+    onChange(v)
+  }
+
+  function undo() {
+    if (historyIdx <= 0) return
+    setHistoryIdx(historyIdx - 1)
+    noHistoryRef.current = true
+    onChange(historyRef.current[historyIdx - 1])
+  }
+
+  function redo() {
+    if (historyIdx >= historyRef.current.length - 1) return
+    setHistoryIdx(historyIdx + 1)
+    noHistoryRef.current = true
+    onChange(historyRef.current[historyIdx + 1])
+  }
+
+  function resetFormatting() {
+    handleChange(
+      value
+        .replace(/\*\*(.+?)\*\*/g, "$1")
+        .replace(/==(.+?)==/g, "$1"),
+    )
+  }
 
   function wrap(prefix: string, suffix: string) {
     const el = textRef.current
@@ -317,23 +355,42 @@ function CaptionEditor({
     const before = value.slice(0, start)
     const after = value.slice(end)
     if (selected.length > 0) {
-      onChange(`${before}${prefix}${selected}${suffix}${after}`)
+      handleChange(`${before}${prefix}${selected}${suffix}${after}`)
     } else {
-      onChange(`${before}${prefix}${suffix}${after}`)
+      handleChange(`${before}${prefix}${suffix}${after}`)
       requestAnimationFrame(() => {
         el.focus()
-        el.setSelectionRange(
-          start + prefix.length,
-          start + prefix.length,
-        )
+        el.setSelectionRange(start + prefix.length, start + prefix.length)
       })
     }
   }
 
+  const canUndo = historyIdx > 0
+  const canRedo = historyIdx < historyRef.current.length - 1
+
   return (
     <div>
       <label className="mb-1 block text-sm font-medium">Caption</label>
-      <div className="flex gap-1 border-b-0 rounded-t-lg border border-input bg-muted/50 px-2 py-1.5">
+      <div className="flex items-center gap-1 rounded-t-lg border border-input bg-muted/50 px-2 py-1.5">
+        <button
+          type="button"
+          onClick={undo}
+          disabled={!canUndo}
+          className="flex size-7 items-center justify-center rounded-md text-sm hover:bg-muted-foreground/20 disabled:opacity-30"
+          title="Undo"
+        >
+          <Undo2 className="size-4" />
+        </button>
+        <button
+          type="button"
+          onClick={redo}
+          disabled={!canRedo}
+          className="flex size-7 items-center justify-center rounded-md text-sm hover:bg-muted-foreground/20 disabled:opacity-30"
+          title="Redo"
+        >
+          <Redo2 className="size-4" />
+        </button>
+        <span className="mx-1 h-4 w-px bg-border" />
         <button
           type="button"
           onClick={() => wrap("**", "**")}
@@ -350,11 +407,20 @@ function CaptionEditor({
         >
           <span className="px-0.5 text-xs">H</span>
         </button>
+        <span className="mx-1 h-4 w-px bg-border" />
+        <button
+          type="button"
+          onClick={resetFormatting}
+          className="flex size-7 items-center justify-center rounded-md text-sm hover:bg-muted-foreground/20"
+          title="Clear formatting"
+        >
+          <RotateCcw className="size-4" />
+        </button>
       </div>
       <textarea
         ref={textRef}
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => handleChange(e.target.value)}
         placeholder={placeholder}
         rows={4}
         className="w-full rounded-b-lg rounded-t-none min-h-64 border border-input bg-background px-3 py-2 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-ring focus:ring-2 focus:ring-ring/30"
