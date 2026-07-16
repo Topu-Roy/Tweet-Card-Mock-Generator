@@ -19,8 +19,9 @@ const defaultTweet: TweetData = {
   likes: 284,
   views: 14200,
   showDate: false,
-  captionSize: "normal",
+  captionSize: "medium",
   liked: true,
+  showReactions: true,
 }
 
 type Field = keyof TweetData
@@ -256,6 +257,25 @@ export default function App() {
         </details>
 
         {/* Display options */}
+        <div className="flex items-center justify-between rounded-lg border border-input px-3 py-2">
+          <label className="text-sm font-medium" htmlFor="showReactions">Show reactions</label>
+          <button
+            id="showReactions"
+            type="button"
+            role="switch"
+            aria-checked={tweet.showReactions}
+            onClick={() => update("showReactions", !tweet.showReactions)}
+            className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors ${
+              tweet.showReactions ? "bg-blue-500" : "bg-input"
+            }`}
+          >
+            <span
+              className={`pointer-events-none inline-block size-4 translate-y-0 rounded-full bg-white shadow-sm ring-0 transition-transform ${
+                tweet.showReactions ? "translate-x-4" : "translate-x-0"
+              }`}
+            />
+          </button>
+        </div>
         <div className="flex items-center justify-between rounded-lg border border-input px-3 py-2">
           <label className="text-sm font-medium" htmlFor="showDate">Show date</label>
           <button

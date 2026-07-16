@@ -117,22 +117,25 @@ export function TweetCard({
         </div>
       )}
 
-      <hr className="my-2 border-border mt-4" />
-
       {/* Action bar */}
-      <div className="flex justify-between text-muted-foreground">
-        <button type="button" className="group flex items-center gap-1.5 rounded-full px-1 py-0.5 text-sm transition-colors hover:text-blue-500">
-          <Eye className="size-5 group-hover:scale-110" />
-          <span>{formatCount(tweet.views)} views</span>
-        </button>
-        <button type="button" className={`group flex items-center gap-1.5 rounded-full px-1 py-0.5 text-sm transition-colors`}>
-          <Heart className={`size-5 group-hover:scale-110 ${tweet.liked ? "fill-red-500 text-red-500" : ""}`} />
-          <span>{formatCount(tweet.likes)}</span>
-        </button>
-        <ActionButton icon={MessageCircle} count={tweet.replies} />
-        <ActionButton icon={Repeat2} count={tweet.retweets} />
-        <ActionButton icon={Bookmark} count={0} />
-      </div>
+      {tweet.showReactions && (
+        <>
+          <hr className="my-2 border-border mt-4" />
+          <div className="flex justify-between text-muted-foreground">
+            <button type="button" className="group flex items-center gap-1.5 rounded-full px-1 py-0.5 text-sm transition-colors hover:text-blue-500">
+              <Eye className="size-5 group-hover:scale-110" />
+              <span>{formatCount(tweet.views)} views</span>
+            </button>
+            <button type="button" className={`group flex items-center gap-1.5 rounded-full px-1 py-0.5 text-sm transition-colors`}>
+              <Heart className={`size-5 group-hover:scale-110 ${tweet.liked ? "fill-red-500 text-red-500" : ""}`} />
+              <span>{formatCount(tweet.likes)}</span>
+            </button>
+            <ActionButton icon={MessageCircle} count={tweet.replies} />
+            <ActionButton icon={Repeat2} count={tweet.retweets} />
+            <ActionButton icon={Bookmark} count={0} />
+          </div>
+        </>
+      )}
     </div>
   )
 }

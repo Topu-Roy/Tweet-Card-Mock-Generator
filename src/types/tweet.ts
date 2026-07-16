@@ -12,4 +12,5 @@ export interface TweetData {
   showDate: boolean
   captionSize: "normal" | "medium" | "large"
   liked: boolean
+  showReactions: boolean
 }
